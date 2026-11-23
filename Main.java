@@ -68,7 +68,7 @@ public class Main{
     public static void displayCompanies(){
         for (int i = 0; i <  companies.size(); i++){
             Company company = companies.get(i);
-            p(String.format("%d: %s", i, company.getName()));
+            p(String.format("%d: %s", i+1, company.getName()));
         }
     }
 
@@ -91,32 +91,39 @@ public class Main{
         boolean isBuying;
 
         while (true) { 
-            p("1. buy \n2.sell");
+            
+           try {    
+            
+                p("1. buy \n2.sell \n(ctrl + c to leave)");
 
-            int buyingOrSellOption = scnr.nextInt();
-            if (buyingOrSellOption != 1 && buyingOrSellOption != 2){
-                p("Invalid option");
-                continue;
-            }
-
-            isBuying = buyingOrSellOption == 1;
-
-            displayCompanies();
-            companyChoice = scnr.nextInt();
-            Company company = companies.get(companyChoice);
-
-            if (companyChoice < companies.size()){
-                p("How many?");
-                int amount = scnr.nextInt();
-
-                if (isBuying){
-                    ICService.buy(amount, company.getCompanyIpo(), amount, db);
-                } else {
-                    ICService.sell(amount, company.getCompanyIpo(), amount, db);
+                int buyingOrSellOption = scnr.nextInt();
+                if (buyingOrSellOption != 1 && buyingOrSellOption != 2){
+                    p("Invalid option");
+                    continue;
                 }
 
-            } else {
-                p("Invalid option");
+                isBuying = buyingOrSellOption == 1;
+
+                displayCompanies();
+                companyChoice = scnr.nextInt();
+                Company company = companies.get(companyChoice);
+
+                if (companyChoice < companies.size()){
+                    p("How many?");
+                    int amount = scnr.nextInt();
+
+                    if (isBuying){
+                        ICService.buy(user.getId(), company.getCompanyIpo(), amount, db);
+                    } else {
+                        ICService.sell(user.getId(), company.getCompanyIpo(), amount, db);
+                    }
+
+                } else {
+                    p("Invalid option");
+                }
+
+            } catch (Exception ex){
+                System.out.printf("Something happened: %s%n", ex.toString());
             }
             
         }

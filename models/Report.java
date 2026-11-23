@@ -25,8 +25,8 @@ public class Report {
 
 
     public boolean newUserSpecial(User user) throws IOException{
-        if (!this.path.exists()){
-            path.mkdir();
+        if (!this.path.exists() && !this.path.mkdirs()) {
+            return false; // Folder couldn't be created
         }
         LocalDate todaysDate = LocalDate.now();
         String report = String.format(
@@ -39,7 +39,7 @@ public class Report {
 
     public boolean createReport(User user, ReportType type, IPO ipo, double amount) throws IOException{
         if (!this.path.exists()){
-            path.mkdir();
+            path.mkdirs();
         }
         final String reportTemplate = reportingTypes.get(type);
         final LocalDate date = LocalDate.now();
@@ -59,18 +59,25 @@ public class Report {
     }
 
     private boolean saveReport(User user, String details) throws IOException{
-        if (!this.path.exists()){
-            path.mkdir();
+        if (!this.path.exists() && !this.path.mkdirs()) {
+            return false; // Folder couldn't be created
         }
 
         LocalDate todaysDate = LocalDate.now();
 
         final String fileName = String.format("%s%d_report.txt", user.getUsername(), user.getId());
+        File file = new File(this.path, fileName); 
 
-        FileOutputStream fileStream = new FileOutputStream(fileName, true);
+
+        FileOutputStream fileStream = new FileOutputStream(file, true);
         PrintWriter writer = new PrintWriter(fileStream);
 
-        String content = String.format("%s%n%s: %s%n%s", this.brackets, todaysDate.toString(), details, this,brackets);
+        String content = String.format("%s%n%s: %s%n%s", 
+            this.brackets, 
+            todaysDate.toString(), 
+            details, 
+            this.brackets
+        );
         writer.println(content);
 
         writer.close();
@@ -79,8 +86,8 @@ public class Report {
     }
 
     private boolean saveReport(Company company, String details) throws IOException{
-        if (!this.path.exists()){
-            path.mkdir();
+        if (!this.path.exists() && !this.path.mkdirs()) {
+            return false; // Folder couldn't be created
         }
 
         LocalDate todaysDate = LocalDate.now();

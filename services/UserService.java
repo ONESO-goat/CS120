@@ -4,6 +4,7 @@ import database.Database;
 import helpers.DataTypes;
 import helpers.ReportType;
 import java.io.IOException;
+import models.Account;
 import models.User;
 import models.Report;
 
@@ -35,8 +36,15 @@ public class UserService {
         } else{
             reportingSystem.createReport(user, ReportType.NEW, null, 0);
         }
-        
+
+        // creating the users account
+        AccountServices ac = new AccountServices();
+        Account account = ac.createAccount(id, user);
+        user.setAccount(account);
+
         db.addOrUpdateObject(DataTypes.USER, id, user);
+        db.addOrUpdateObject(DataTypes.ACCOUNT, account.getId(), account);
+
         return user;
     }
 }
