@@ -61,11 +61,12 @@ public class IpoAndCompanyServices {
                 
         Shares userShares = db.getUserShares(requestUserId, ipo);
 
-        if (userShares == null){
+        if (userShares == null){ // user is new to buying these shares
 
             if (!usersAccount.withdraw(cost)){
                 throw new IllegalArgumentException("500: error occurred withdrawing in 'buy'");
             }
+
             Shares userShare = new Shares(0, requestUserId, ipo, requestedAmount);
             db.addShare(requestUserId, ipo.getId(), userShare);
             db.addOrUpdateObject(DataTypes.ACCOUNT, usersAccount.getId(), usersAccount);
@@ -95,6 +96,9 @@ public class IpoAndCompanyServices {
         }
 
         User user = db.getAllUsers().get(requestUserId);
+        if (user == null){
+            throw new IllegalArgumentException("404: User does not exist");
+        } 
 
         final BigDecimal ipoPricePerShare = ipo.getPricePerShare();
 

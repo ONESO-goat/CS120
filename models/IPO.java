@@ -42,7 +42,7 @@ public class IPO{
     // GETS
     public Company getCompany(){ return this.company; }
     public int getId(){ return this.id; }
-    public String title(){ return this.ipoName; }
+    public String getIpoName(){ return this.ipoName; }
     public BigDecimal getPricePerShare(){ return this.pricePerShare; }
     public long getAmountOfShares(){ return this.amountOfShares; }
     public LocalDate getReleaseDate(){ return this.dateReleased; }

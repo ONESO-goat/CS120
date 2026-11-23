@@ -2,6 +2,9 @@ package models;
 
 import java.io.*;
 import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.Map;
+import helpers.ReportType;
 
 /*
     This class stores the User's recent activity, then stores that info into a file then sends it back.
@@ -10,6 +13,13 @@ import java.time.LocalDate;
 public class Report {
     final File path = new File("./event_files");
     final String brackets = "=".repeat(10);
+    final Map<ReportType,String> reportingTypes = new HashMap<>(Map.of(
+    //    subject     (%<date>)                 
+        ReportType.NEW, "(%s) Welcome to the market %s!",
+        ReportType.BUY, "(%s) Bought %.2f shares of %s",
+        ReportType.SELL, "(%s) Sold %.2f shares of %s"
+
+    ));
 
     public String newUserSpecial(User user){
         LocalDate todaysDate = LocalDate.now();
@@ -19,7 +29,26 @@ public class Report {
         );
     }
 
-    public boolean saveReport(User user, String details) throws IOException{
+
+    public boolean createReport(User user, ReportType type, IPO ipo, double amount) throws IOException{
+        final String reportTemplate = reportingTypes.get(type);
+        final LocalDate date = LocalDate.now();
+        String report;
+
+        if (type == ReportType.NEW){
+            report = String.format(
+                reportTemplate, date, user.getUsername()
+            );
+        } else{
+            report = String.format(
+                reportTemplate, date, amount, ipo.getIpoName()
+            );
+        }
+
+        return saveReport(user, report); // returns true if saved. returns false if the report was not saved.
+    }
+
+    private boolean saveReport(User user, String details) throws IOException{
 
         LocalDate todaysDate = LocalDate.now();
 
@@ -36,7 +65,7 @@ public class Report {
         return true;   
     }
 
-    public boolean saveReport(Company company, String details) throws IOException{
+    private boolean saveReport(Company company, String details) throws IOException{
         
         LocalDate todaysDate = LocalDate.now();
 
@@ -52,4 +81,6 @@ public class Report {
         fileStream.close();
         return true;   
     }
+
+    
 }

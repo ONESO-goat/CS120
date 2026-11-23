@@ -138,9 +138,15 @@ class Main{
         ));
 
         // x == amount of shares being bought
+
         // 1. 10x = totalCost -> 10 * 10 == $100 
-        // 2. 105 - totalCost = new amount -> 105 - 100 == $5 
-        // 3. 10*5 = 50 -> 5 + 50 = 55
+
+        // 2. 105 - totalCost = new balance -> 105 - 100 == $5 
+
+        // x == amount of shares being sold
+
+        // 3. moneyLeft + 10 * x = totalBalance -> 5 + 10 * 5 = 55
+        
         // output should be $55
    
         

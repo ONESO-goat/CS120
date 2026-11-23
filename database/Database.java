@@ -67,7 +67,11 @@ public class Database{
             return false;
         }
 
-        String dataTypeString = dt.toString();
+        if ((Object) data instanceof Database){ // we don't want to add the database to anything here
+            throw new IllegalArgumentException("403: Parameter of type Database detected in function `addOrUpdateObject`. Likely a mis-type.");
+        }
+
+        final String dataTypeString = dt.toString();
         
         Map<String, Map<Integer, ?>> datasets = new HashMap<>(Map.of(
             "ACCOUNT", accountDatabase,

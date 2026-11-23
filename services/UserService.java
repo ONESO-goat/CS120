@@ -1,5 +1,7 @@
 package services;
 
+import database.Database;
+import helpers.DataTypes;
 import models.User;
 
 public class UserService {
@@ -14,6 +16,8 @@ public class UserService {
         if (id < 1 || usernameStrip.isBlank() || passwordStrip.isBlank()){
             throw new IllegalArgumentException("400: Invalid user data.");
         }
+
+
         User user = new User(id, usernameStrip, passwordStrip); // throws an error if the user info is invalid
         return user;
     }
