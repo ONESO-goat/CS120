@@ -72,6 +72,30 @@ public class Main{
         }
     }
 
+    public static void accountLoop(User user, Scanner scnr){
+        while (true){
+            p("1. deposit \n2.withdraw");
+            p("(press 0 to go back)");
+            int depositOrWithdraw = scnr.nextInt();
+
+            if (depositOrWithdraw == 0){ break; }
+            
+            if (depositOrWithdraw != 1 && depositOrWithdraw != 2){ 
+                p("invalid option"); 
+                continue; 
+            }
+
+            p("How much?");
+            BigDecimal amount = new BigDecimal(scnr.nextFloat());
+            if (depositOrWithdraw == 1){ // 1 == option 1 (deposit)
+                user.getAccount().deposit(amount);
+            } else {
+                user.getAccount().withdraw(amount);
+            }
+        }
+                        
+    }   
+
     public static void program() throws IOException {
         Database db = initializeDatabase(3);
 
@@ -93,10 +117,15 @@ public class Main{
         while (true) { 
             
            try {    
-            
-                p("1. buy \n2.sell \n(ctrl + c to leave)");
-
+                
+                p("1. buy \n2.sell");
+                p("3. account");
+                p("(ctrl + c to leave)");
                 int buyingOrSellOption = scnr.nextInt();
+                if (buyingOrSellOption == 3){
+                    accountLoop(user, scnr);
+                }
+ 
                 if (buyingOrSellOption != 1 && buyingOrSellOption != 2){
                     p("Invalid option");
                     continue;
