@@ -2,7 +2,7 @@ package helpers;
 
 
 public enum ReportType{
-    NEW, 
+    NEW,
     BUY, 
     SELL
 }

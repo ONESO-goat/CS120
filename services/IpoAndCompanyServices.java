@@ -2,6 +2,8 @@ package services;
 
 import database.Database;
 import helpers.DataTypes;
+import helpers.ReportType;
+import java.io.IOException;
 import java.math.BigDecimal;
 import models.*;
 
@@ -24,10 +26,14 @@ public class IpoAndCompanyServices {
         int id,
         String ipoTitle,
         BigDecimal startingPrice,
-        long amountOfShares
+        long amountOfShares,
+        Database db
     ){
         IPO ipo = new IPO(id, ipoTitle, startingPrice, holder, amountOfShares);
         holder.setIpo(ipo);
+
+        db.addOrUpdateObject(DataTypes.COMPANY, id, holder);
+        db.addOrUpdateObject(DataTypes.IPO, id, ipo);
         return ipo;
     }
 
@@ -37,7 +43,7 @@ public class IpoAndCompanyServices {
         IPO ipo,
         long requestedAmount,
         Database db
-    ){
+    ) throws IOException {
         if (requestedAmount <= 0){
             throw new IllegalArgumentException("404: You can't buy no or negative currency mate.");
         }
@@ -70,15 +76,17 @@ public class IpoAndCompanyServices {
             Shares userShare = new Shares(0, requestUserId, ipo, requestedAmount);
             db.addShare(requestUserId, ipo.getId(), userShare);
             db.addOrUpdateObject(DataTypes.ACCOUNT, usersAccount.getId(), usersAccount);
-            return true;
 
         } else {
 
             userShares.addShares(requestedAmount);
             db.updateShare(requestUserId, ipo.getId(), userShares);
-            return true;
 
         }   
+
+        Report reportingSystem = new Report();
+        reportingSystem.createReport(user, ReportType.BUY, ipo, requestedAmount);
+        return true;
     }
 
     public boolean sell(
@@ -86,7 +94,7 @@ public class IpoAndCompanyServices {
         IPO ipo,
         long requestedAmount,
         Database db
-    ){
+    ) throws IOException{
         if (requestedAmount <= 0){
             throw new IllegalArgumentException("404: You can't buy no or negative currency mate.");
         }
@@ -124,6 +132,10 @@ public class IpoAndCompanyServices {
         // Removing shares
         userShares.removeShares(requestedAmount);
         db.updateShare(user.getId(), ipo.getId(), userShares);
+
+        Report reportingSystem = new Report();
+        reportingSystem.createReport(user, ReportType.SELL, ipo, requestedAmount);
+
         return true;
         
     }
