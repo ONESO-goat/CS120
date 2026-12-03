@@ -3,7 +3,6 @@ import database.Database;
 import helpers.DataTypes;
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -20,7 +19,7 @@ public class Main{
     public static UserService userService = new UserService();
     public static AccountServices accountService = new AccountServices();
     public static IpoAndCompanyServices ICService = new IpoAndCompanyServices();
-    private static List<Company> companies = new ArrayList<>();
+    final private static List<Company> companies = new ArrayList<>();
 
     
 

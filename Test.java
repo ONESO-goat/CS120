@@ -1,6 +1,8 @@
 
 import database.Database;
 import helpers.DataTypes;
+
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import models.*;
@@ -23,7 +25,7 @@ class Main{
         System.out.println(d);
     }
 
-    public static Database initializeDatabase(int howMany){
+    public static Database initializeDatabase(int howMany) throws IOException{
         int id;
        
         Database db = new Database();
@@ -43,8 +45,8 @@ class Main{
         db.addOrUpdateObject(DataTypes.BANK, 1, testingBank);
         for (id = 1; id <= howMany; id++){
             userName = String.format("user_test%d", id);
-            User user = userService.createUser(id, userName, "12345678"); 
-            Account account = new Account(id, id, new BigDecimal(BigInteger.ZERO));
+            User user = userService.createUser(id, userName, "12345678", false, db); 
+            Account account = user.getAccount();
 
 
             account.setBank(testingBank);
@@ -81,7 +83,7 @@ class Main{
             Company company = ICService.createCompany(id, companyName);
             
             ipoName = String.format("%s_ipo", companyName);
-            IPO companyIpo = ICService.releaseIPO(company, id, ipoName, startingPrice, howManyShares);
+            IPO companyIpo = ICService.releaseIPO(company, id, ipoName, startingPrice, howManyShares, db);
             
             db.addOrUpdateObject(DataTypes.COMPANY, id, company);
             db.addOrUpdateObject(DataTypes.IPO, id, companyIpo);
