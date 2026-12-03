@@ -4,6 +4,7 @@ import helpers.DataTypes;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Scanner;
 import models.*;
@@ -72,26 +73,33 @@ public class Main{
     }
 
     public static void accountLoop(User user, Scanner scnr){
+        createSpace();
         while (true){
-            p("1. deposit \n2.withdraw");
-            p("(press 0 to go back)");
-            int depositOrWithdraw = scnr.nextInt();
+            try{
+                p("1. deposit \n2.withdraw");
+                p("(press 0 to go back)");
+                
+                int depositOrWithdraw = scnr.nextInt();
 
-            if (depositOrWithdraw == 0){ break; }
-            
-            if (depositOrWithdraw != 1 && depositOrWithdraw != 2){ 
-                p("invalid option"); 
-                continue; 
-            }
+                if (depositOrWithdraw == 0){ break; }
+                
+                else if (depositOrWithdraw != 1 && depositOrWithdraw != 2){ 
+                    p("invalid option"); 
+                    continue; 
+                }
 
-            p("How much?");
-            BigDecimal amount = new BigDecimal(scnr.nextFloat());
-            if (depositOrWithdraw == 1){ // 1 == option 1 (deposit)
-                user.getAccount().deposit(amount);
-            } else {
-                user.getAccount().withdraw(amount);
+                p("How much?");
+                BigDecimal amount = new BigDecimal(scnr.nextFloat());
+                if (depositOrWithdraw == 1){ // 1 == option 1 (deposit)
+                    user.getAccount().deposit(amount);
+                } else {
+                    user.getAccount().withdraw(amount);
+                }
+            } catch (Exception ex){
+                System.out.printf("Something happened: %s%n", ex.toString());
             }
         }
+        scnr.nextLine();
                         
     }   
 
@@ -112,15 +120,37 @@ public class Main{
 
         int companyChoice;
         boolean isBuying;
+        int buyingOrSellOption;
+        Company company;
+        BigDecimal costPerShare;
+        IPO ipo;
+        
+        // setting up fake bank to allow deposits and withdraws. Additionally, allow the user to buy/sell stock
+        Bank fakeBank = new Bank(
+            1, 
+            "julius_union", 
+            1234, 
+            new BigDecimal("100000000")
+        );
+        
+        user.getAccount().setBank(fakeBank);
 
         while (true) { 
+            createSpace();
             
-           try {    
-                
+            try {    
+
                 p("1. buy \n2.sell");
                 p("3. account");
                 p("(ctrl + c to leave)");
-                int buyingOrSellOption = scnr.nextInt();
+                
+                try{
+                    buyingOrSellOption = scnr.nextInt();
+                } catch (InputMismatchException ex){
+                    scnr.nextLine();
+                    continue;
+                }
+                
                 if (buyingOrSellOption == 3){
                     accountLoop(user, scnr);
                 }
@@ -131,13 +161,35 @@ public class Main{
                 }
 
                 isBuying = buyingOrSellOption == 1;
+                
+                // this is just to make the terminal clear and clean
+                createSpace();
 
+                // display the available companies
                 displayCompanies();
-                companyChoice = scnr.nextInt();
-                Company company = companies.get(companyChoice);
 
+                companyChoice = scnr.nextInt();
+
+                // getting the company by id in current array
+                company = companies.get(companyChoice);
+                ipo = company.getCompanyIpo();
+                
+                costPerShare = ipo.getPricePerShare();
                 if (companyChoice < companies.size()){
-                    p("How many?");
+                    
+
+                    p("current balance: "+user.getAccount().getBalance().toString());
+                    System.out.print("IPO share cost: "+costPerShare.toString()+" ");
+
+                    Shares userShares = db.getUserShares(user.getId(), ipo);
+                    
+                    if (userShares == null){
+                        System.out.println("Amount held: 0");
+                    } else {
+                        System.out.println("Amount held: "+userShares.getAmountHeld());
+                    }
+
+                    System.out.print("How many shares?: ");
                     int amount = scnr.nextInt();
 
                     if (isBuying){
@@ -156,6 +208,8 @@ public class Main{
             
         }
     }
+
+    private static void createSpace(){ System.out.print("\n".repeat(10)); }
 
 
     public static void main(String[] args) throws IOException {

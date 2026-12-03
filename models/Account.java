@@ -70,7 +70,13 @@ public class Account{
     }
 
     public boolean depositIntoBank(final BigDecimal gainedAmount){
-        if (this.externalBank == null || gainedAmount.compareTo(BigDecimal.ZERO) < 0) {
+
+         if (this.externalBank == null){
+            System.out.println("BANK IS NONE");
+            return false;
+        }
+
+        if (gainedAmount.compareTo(BigDecimal.ZERO) < 0) {
             return false;
         }
 
@@ -81,8 +87,12 @@ public class Account{
     }
 
     public boolean withdraw(final BigDecimal removedAmount){
-        if (removedAmount.compareTo(BigDecimal.ZERO) < 0) {
-            System.out.println("BANK IS NONE");
+        if (this.externalBank == null){
+            System.out.println("BANK IS NOT SET");
+            return false;
+        }
+
+        if (this.balance.compareTo(removedAmount) < 0 || removedAmount.compareTo(BigDecimal.ZERO) < 0) {
             return false;
         }
       
@@ -92,6 +102,11 @@ public class Account{
     }
 
     public boolean deposit(final BigDecimal gainedAmount){
+        if (this.externalBank == null){
+            System.out.println("BANK IS NOT SET");
+            return false;
+        }
+        
         if (gainedAmount.compareTo(BigDecimal.ZERO) < 0) {
             return false;
         }
