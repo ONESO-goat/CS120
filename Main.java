@@ -84,7 +84,7 @@ public class Main{
                 if (depositOrWithdraw == 0){ break; }
                 
                 else if (depositOrWithdraw != 1 && depositOrWithdraw != 2){ 
-                    p("invalid option"); 
+                    p("Invalid option"); 
                     continue; 
                 }
 
@@ -119,9 +119,11 @@ public class Main{
         User user = userService.createUser(1, username, password, true, db);
 
         int companyChoice;
+        int amount;
         boolean isBuying;
         int buyingOrSellOption;
         Company company;
+        Shares userShares;
         BigDecimal costPerShare;
         IPO ipo;
         
@@ -153,6 +155,7 @@ public class Main{
                 
                 if (buyingOrSellOption == 3){
                     accountLoop(user, scnr);
+                    continue;
                 }
  
                 if (buyingOrSellOption != 1 && buyingOrSellOption != 2){
@@ -181,7 +184,7 @@ public class Main{
                     p("current balance: "+user.getAccount().getBalance().toString());
                     System.out.print("IPO share cost: "+costPerShare.toString()+" ");
 
-                    Shares userShares = db.getUserShares(user.getId(), ipo);
+                    userShares = db.getUserShares(user.getId(), ipo);
                     
                     if (userShares == null){
                         System.out.println("Amount held: 0");
@@ -190,12 +193,12 @@ public class Main{
                     }
 
                     System.out.print("How many shares?: ");
-                    int amount = scnr.nextInt();
+                    amount = scnr.nextInt();
 
                     if (isBuying){
-                        ICService.buy(user.getId(), company.getCompanyIpo(), amount, db);
+                        ICService.buy(user.getId(), ipo, amount, db);
                     } else {
-                        ICService.sell(user.getId(), company.getCompanyIpo(), amount, db);
+                        ICService.sell(user.getId(), ipo, amount, db);
                     }
 
                 } else {
